@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antojos de Amor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierno y juguetón, con la seriedad visual de una app de delivery real
+   IDEA: una app de pedidos donde el menú es cariño y en vez de pagar se acepta
+   PICTURE: moto repartidora con caja-corazón; al aceptar recorre la ruta en un mapa
+   COLOUR and TYPE: frambuesa #e11d48 dominante, rosa #ffc2d1 de apoyo, tinta casi negra para botones; Sora + Caveat para notas
+   LAYOUT: columna de app (max 480px), hero, menú con steppers, entrega, barra fija de pedido */
+:root{color-scheme:light dark;--bg:light-dark(#fff4f6,#170910);--ink:light-dark(#2a0a14,#ffe8ee);--mut:light-dark(#8a5a68,#c99aa8);--card:light-dark(#fff,#24111a);--line:light-dark(#f6d5de,#3a1e29);--acc:#e11d48;--pink:light-dark(#ffc2d1,#5a1a2e);--btn:light-dark(#1a0710,#fff);--btnI:light-dark(#fff,#1a0710)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:480px;margin:0 auto;padding-bottom:120px}
+.hero{position:relative;background:var(--acc);color:#fff;padding:22px 20px 0;overflow:hidden}
+.hero h1{font-size:34px;line-height:1.05;margin:6px 0 4px;font-weight:800;text-wrap:balance}
+.hero p{margin:0;opacity:.9;font-size:15px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.hero svg.scene{display:block;width:100%;height:auto;margin-top:8px}
+.sec{padding:22px 18px 6px}.sec h2{font-size:20px;margin:0 0 12px}
+.item{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px}
+.ico{width:52px;height:52px;border-radius:14px;background:var(--pink);display:grid;place-items:center;color:var(--acc)}
+.item b{display:block;font-size:16px}.item small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.price{font-size:13px;color:var(--acc);font-weight:700;margin-top:2px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:36px;height:36px;border-radius:50%;border:0;background:var(--pink);color:var(--acc);font:700 20px Sora;cursor:pointer}
+.step button.add{background:var(--acc);color:#fff}
+.step span{min-width:20px;text-align:center;font-weight:700}
+.combo{width:100%;margin:4px 0 6px;padding:12px;border-radius:14px;border:2px dashed var(--acc);background:transparent;color:var(--acc);font:600 15px Sora;cursor:pointer;min-height:44px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 4px}
+input,textarea{width:100%;font:16px Sora;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px max(16px,calc(50vw - 224px)) calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.big{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:56px;border:0;border-radius:16px;background:var(--btn);color:var(--btnI);font:700 17px Sora;padding:0 20px;cursor:pointer;text-decoration:none}
+.big:disabled{opacity:.4;cursor:default}.big.red{background:var(--acc);color:#fff}
+.ghost{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Sora;cursor:pointer;text-align:center;line-height:46px;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:0 18px 14px}
+.lines div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+.lines div:last-child{border:0}
+.kv{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0}
+.kv svg{color:var(--acc)}.kv b{display:block}.kv span{color:var(--mut);font-size:14px}
+.note{font:600 26px/1.15 Caveat,cursive;color:var(--acc);margin:0}
+.map{position:relative;height:170px;border-radius:18px;background:var(--pink);overflow:hidden;margin:0 18px 14px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.track{list-style:none;padding:0;margin:0}
+.track li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:6px 0;color:var(--mut)}
+.track li i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);margin-top:5px}
+.track li.on{color:var(--ink);font-weight:600}.track li.on i{background:var(--acc);border-color:var(--acc)}
+.eta{font-size:42px;font-weight:800;line-height:1;margin:4px 0}
+.pill{display:inline-block;background:#fff;color:var(--acc);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+.hide{display:none!important}
+.linkbox{font-size:13px;word-break:break-all;color:var(--mut);background:var(--bg);padding:10px;border-radius:12px;margin-top:8px}
+@keyframes ride{from{offset-distance:0%}to{offset-distance:100%}}
+#moto{offset-path:path("M40 130 C 120 130, 120 50, 200 60 S 300 110, 360 40");offset-rotate:0deg}
+.go #moto{animation:ride 4s ease-in-out forwards}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.popin{animation:pop .5s ease-out}
+/* Vista de quien recibe: otra piel para que no se confunda con armar */
+.rcv{--bg:light-dark(#2a0a14,#12050a);--ink:#ffe8ee;--mut:#d9a5b4;--card:light-dark(#3a1220,#22101a);--line:#5a2235}
+.rcv .hero{background:linear-gradient(160deg,#e11d48,#7a0f2c)}
+.rcv #gLines{background:#fff;color:#2a0a14;border-radius:12px;padding:6px 12px;margin-top:8px;-webkit-mask:radial-gradient(circle 6px at 50% 0,#0000 98%,#000) 0 0/14px 100% repeat-x}
+.rcv .note{color:#ffb3c6}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 #fff8}50%{box-shadow:0 0 0 10px #fff0}}
+.ring{animation:ring 1.4s infinite}
+@media(prefers-reduced-motion:reduce){.ring{animation:none}}
+@media(prefers-reduced-motion:reduce){.go #moto{animation:none;offset-distance:100%}.popin{animation:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-b" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2.5 12c2.5-4 5.5-5.5 9.5-3 4-2.5 7-1 9.5 3-2.5 4-6 6.5-9.5 6.5S5 16 2.5 12z"/><path d="M2.5 12c3 1 6 1.2 9.5 0 3.5 1.2 6.5 1 9.5 0"/></symbol>
+<symbol id="i-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-8-5-8-10.5A4.5 4.5 0 0112 7a4.5 4.5 0 018 2.5C20 15 12 20 12 20z"/><path d="M4 11c3 3 13 3 16 0" stroke-linecap="round"/></symbol>
+<symbol id="i-c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V6.5a1.5 1.5 0 013 0V11M11 10.5V5a1.5 1.5 0 013 0v5.5M14 10.5V6.5a1.5 1.5 0 013 0V14c0 4-3 7-6.5 7S5.5 19 4.5 16.5L3 13a1.5 1.5 0 012.6-1.4L8 14"/></symbol>
+<symbol id="i-m" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4M9 9.5h.01M15 9.5h.01"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 00-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+<symbol id="moto-s" viewBox="0 0 120 80"><circle cx="24" cy="62" r="13" fill="#2a0a14"/><circle cx="24" cy="62" r="5" fill="#ffc2d1"/><circle cx="96" cy="62" r="13" fill="#2a0a14"/><circle cx="96" cy="62" r="5" fill="#ffc2d1"/><path d="M24 62 L44 40 H80 L96 62" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M80 40 L90 22 H100" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><rect x="18" y="8" width="34" height="30" rx="6" fill="#fff"/><path d="M35 31s-10-6-10-12a5 5 0 0110-1 5 5 0 0110 1c0 6-10 12-10 12z" fill="#e11d48"/></symbol>
+</defs></svg>
+
+<div class="app">
+<!-- ===== Vista: armar pedido ===== -->
+<section id="vBuild">
+ <header class="hero">
+  <div class="brand"><svg width="20" height="20"><use href="#i-a"/></svg>Antojos de Amor</div>
+  <h1>¿Qué se te antoja darle hoy?</h1>
+  <p>Arma el pedido, elige hora y lugar, y mándaselo.</p>
+  <svg class="scene" viewBox="0 0 400 130" aria-hidden="true">
+   <circle cx="330" cy="40" r="26" fill="#ffc2d1" opacity=".5"/>
+   <path d="M0 108 Q200 92 400 108 V130 H0z" fill="#be123c"/>
+   <path d="M0 116 H400" stroke="#ffc2d1" stroke-width="3" stroke-dasharray="14 12"/>
+   <use href="#moto-s" x="130" y="34" width="120" height="80"/>
+   <g fill="#ffc2d1" opacity=".8"><path d="M60 40s-8-5-8-10a4 4 0 018-1 4 4 0 018 1c0 5-8 10-8 10z"/><path d="M290 80s-6-4-6-8a3 3 0 016-1 3 3 0 016 1c0 4-6 8-6 8z"/></g>
+  </svg>
+ </header>
+
+ <div class="sec"><h2>Menú</h2><div id="menu"></div>
+  <button class="combo" id="combo" type="button">Agregar combo “Todo incluido” (1 de cada)</button></div>
+
+ <div class="sec"><h2>Entrega</h2>
+  <div class="row"><div><label for="fDe">De</label><input id="fDe" placeholder="Tu nombre"></div><div><label for="fPara">Para</label><input id="fPara" placeholder="Su nombre"></div></div>
+  <div class="row"><div><label for="fFecha">Fecha</label><input id="fFecha" type="date"></div><div><label for="fHora">Hora</label><input id="fHora" type="time" value="20:00"></div></div>
+  <label for="fLugar">Lugar de entrega</label><input id="fLugar" placeholder="Ej. Tu casa, en el sofá">
+  <label for="fNota">Nota para el repartidor</label><textarea id="fNota" placeholder="Ej. Entregar con música de fondo"></textarea>
+  <label for="fTel">Tu WhatsApp para que te avise (opcional)</label><input id="fTel" inputmode="tel" placeholder="593991234567">
+ </div>
+</section>
+
+<!-- ===== Vista: enviar ===== -->
+<section id="vSend" class="hide">
+ <header class="hero" style="padding-bottom:22px"><div class="brand">Antojos de Amor</div><h1>Pedido listo para enviar</h1><p>Mándale este link. Ella lo abre y acepta.</p></header>
+ <div class="sec"></div>
+ <div class="card"><b>Resumen</b><div class="lines" id="sumLines"></div></div>
+ <div class="card">
+  <a class="big red" id="waSend" href="#" target="_blank" rel="noopener"><span>Enviar por WhatsApp</span><span>→</span></a>
+  <button class="ghost" id="copy" type="button">Copiar link</button>
+  <div class="linkbox" id="linkTxt"></div>
+  <button class="ghost" id="preview" type="button">Ver cómo le llega</button>
+  <button class="ghost" id="edit" type="button">Editar pedido</button>
+ </div>
+</section>
+
+<!-- ===== Vista: ella recibe ===== -->
+<section id="vGet" class="hide">
+ <header class="hero" style="padding-bottom:22px">
+  <div class="brand">Antojos de Amor</div>
+  <span class="pill ring" id="gStatus">Pedido entrante</span>
+  <h1 id="gTitle">Tienes un pedido</h1>
+  <p id="gSub"></p>
+ </header>
+ <div class="sec"></div>
+ <div class="map" id="map"><svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g stroke="#fff" stroke-width="10" opacity=".55" fill="none"><path d="M0 40H400M0 120H400M90 0V170M250 0V170"/></g>
+  <path d="M40 130 C 120 130, 120 50, 200 60 S 300 110, 360 40" fill="none" stroke="#e11d48" stroke-width="4" stroke-dasharray="8 8"/>
+  <circle cx="40" cy="130" r="9" fill="#2a0a14"/>
+  <path d="M360 52s-12-8-12-16a6 6 0 0112-2 6 6 0 0112 2c0 8-12 16-12 16z" fill="#e11d48"/>
+  <use id="moto" href="#moto-s" x="-27" y="-30" width="54" height="36"/>
+ </svg></div>
+ <div class="card">
+  <div class="kv"><svg width="24" height="24"><use href="#i-clock"/></svg><div><b id="gWhen"></b><span id="gEta"></span></div></div>
+  <div class="kv"><svg width="24" height="24"><use href="#i-pin"/></svg><div><b id="gWhere"></b><span>Lugar de entrega</span></div></div>
+  <div class="kv"><svg width="24" height="24"><use href="#i-user"/></svg><div><b id="gFrom"></b><span>Repartidor oficial</span></div></div>
+ </div>
+ <div class="card"><b>Tu pedido</b><div class="lines" id="gLines"></div></div>
+ <div class="card" id="gNoteC"><span style="font-size:13px;color:var(--mut)">Nota</span><p class="note" id="gNote"></p></div>
+ <div class="card hide" id="gTrackC"><b>Seguimiento</b><ul class="track" id="gTrack"></ul>
+  <a class="ghost" id="waBack" href="#" target="_blank" rel="noopener">Avisarle que acepté</a></div>
+ <div class="card hide" id="gBack"><button class="ghost" id="backEdit" type="button" style="margin:0">Volver a editar (solo vista previa)</button></div>
+</section>
+</div>
+
+<div class="bar" id="bar"><button class="big" id="cta" type="button"><span id="ctaL">Enviar pedido</span><span id="ctaR"></span></button></div>
+
+<script>
+{
+const BASE=location.origin+location.pathname;let code="";
+const ITEMS=[
+ {k:"b",n:"Besos",d:"De buenos días, de despedida y de los que no avisan."},
+ {k:"a",n:"Abrazos",d:"Largos y apretados, de los que recargan batería."},
+ {k:"c",n:"Caricias",d:"En el pelo, en la espalda, sin ninguna prisa."},
+ {k:"m",n:"Miradas",d:"De esas que lo dicen todo sin decir nada."},
+ {k:"s",n:"Sonrisas",d:"Garantizadas o te devolvemos el beso."}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const q={b:0,a:0,c:0,m:0,s:0};
+let mode="build",order=null,preview=false;
+
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const dec=c=>{const s=atob(c.replace(/-/g,"+").replace(/_/g,"/"));return JSON.parse(new TextDecoder().decode(Uint8Array.from(s,x=>x.charCodeAt(0))))};
+
+function renderMenu(){
+ $("menu").innerHTML=ITEMS.map(i=>`<div class="item"><div class="ico"><svg width="28" height="28"><use href="#i-${i.k}"/></svg></div>
+ <div><b>${i.n}</b><small>${i.d}</small><div class="price">Gratis · ilimitado</div></div>
+ <div class="step">${q[i.k]?`<button type="button" data-k="${i.k}" data-d="-1" aria-label="Quitar ${i.n}">−</button><span>${q[i.k]}</span>`:""}<button type="button" class="add" data-k="${i.k}" data-d="1" aria-label="Agregar ${i.n}">+</button></div></div>`).join("");
+ const n=Object.values(q).reduce((a,b)=>a+b,0);
+ $("cta").disabled=!n;$("ctaR").textContent=n?n+" antojo"+(n>1?"s":""):"";
+}
+function collect(){return{q:{...q},f:$("fDe").value.trim(),t:$("fPara").value.trim(),d:$("fFecha").value,h:$("fHora").value,l:$("fLugar").value.trim(),n:$("fNota").value.trim(),w:$("fTel").value.replace(/\D/g,"")}}
+const lines=o=>ITEMS.filter(i=>o.q[i.k]>0).map(i=>`<div><span>${o.q[i.k]} × ${i.n}</span><span style="color:var(--acc);font-weight:700">Gratis</span></div>`).join("")+`<div><b>Total</b><b>Se paga con amor</b></div>`;
+function fmtWhen(o){
+ if(!o.d)return o.h?`Hoy a las ${o.h}`:"Cuando tú digas";
+ const dt=new Date(o.d+"T"+(o.h||"00:00"));
+ return dt.toLocaleDateString("es-EC",{weekday:"long",day:"numeric",month:"long"})+(o.h?` · ${o.h}`:"");
+}
+function eta(o){
+ if(!o.d)return"Entrega a convenir";
+ const ms=new Date(o.d+"T"+(o.h||"00:00"))-Date.now();
+ if(ms<=0)return"¡Ya es hora de la entrega!";
+ const m=Math.round(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;
+ return"Llega en "+(d?d+" d ":"")+(h?h+" h ":"")+(d?"":mm+" min");
+}
+const link=()=>BASE+"?p="+enc(order);
+function wa(phone,txt){return`https://wa.me/${phone||""}?text=${encodeURIComponent(txt)}`}
+
+function show(v){["vBuild","vSend","vGet"].forEach(x=>$(x).classList.toggle("hide",x!==v));scrollTo(0,0)}
+
+function goSend(){
+ order=collect();mode="send";show("vSend");$("bar").classList.add("hide");
+ $("sumLines").innerHTML=lines(order)+`<div><span>${esc(fmtWhen(order))}</span><span>${esc(order.l||"Lugar sorpresa")}</span></div>`;
+ const L=link();$("linkTxt").textContent=L;
+ $("waSend").href=wa("",`${order.t?order.t+", t":"T"}ienes un pedido nuevo en Antojos de Amor ❤️ Ábrelo y acéptalo: ${L}`);
+}
+function key(){return"acc:"+(code||enc(order))}
+function renderGet(){
+ const o=order;show("vGet");document.body.classList.add("rcv");
+ $("gTitle").textContent=o.t?`${o.t}, te llegó un pedido`:"Te llegó un pedido";
+ $("gSub").textContent=`Enviado por ${o.f||"alguien que te quiere"}. Ya está pagado.`;
+ $("gWhen").textContent=fmtWhen(o);$("gEta").textContent=eta(o);
+ $("gWhere").textContent=o.l||"Lugar sorpresa";$("gFrom").textContent=o.f||"Tu persona favorita";
+ $("gLines").innerHTML=lines(o);
+ $("gNote").textContent=o.n;$("gNoteC").classList.toggle("hide",!o.n);
+ $("gBack").classList.toggle("hide",!preview);
+ let acc=false;try{acc=localStorage.getItem(key())==="1"}catch(e){}
+ acc?accepted(false):($("bar").classList.remove("hide"),$("ctaL").textContent="Aceptar pedido",$("ctaR").textContent="♥",$("cta").disabled=false,$("cta").classList.add("red"));
+}
+function accepted(anim){
+ const o=order;$("bar").classList.add("hide");
+ $("gStatus").textContent="Pedido aceptado";$("gStatus").classList.remove("ring");$("gTrackC").classList.remove("hide");
+ if(anim)$("gTrackC").classList.add("popin");
+ $("map").classList.add("go");if(!anim)$("map").style.setProperty("--x","1");
+ const due=o.d&&new Date(o.d+"T"+(o.h||"00:00"))<=Date.now();
+ const st=["Pedido aceptado","Preparando con mucho amor","En camino a "+(o.l||"ti"),"Entregado"];
+ const on=due?4:2;
+ $("gTrack").innerHTML=st.map((s,i)=>`<li class="${i<on?"on":""}"><i></i><span>${esc(s)}</span></li>`).join("");
+ const txt=`¡Acepté tu pedido! ❤️ ${ITEMS.filter(i=>o.q[i.k]).map(i=>o.q[i.k]+" "+i.n.toLowerCase()).join(", ")}. Te espero ${fmtWhen(o)} en ${o.l||"el lugar sorpresa"}.`;
+ $("waBack").href=wa(o.w,txt);
+}
+
+$("menu").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;q[b.dataset.k]=Math.max(0,q[b.dataset.k]+ +b.dataset.d);renderMenu()});
+$("combo").addEventListener("click",()=>{ITEMS.forEach(i=>q[i.k]++);renderMenu()});
+$("cta").addEventListener("click",()=>{
+ if(mode==="build")goSend();
+ else if(mode==="get"){try{localStorage.setItem(key(),"1")}catch(e){}accepted(true)}
+});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(link());$("copy").textContent="Link copiado"}catch(e){$("copy").textContent="Mantén presionado el link para copiarlo"}});
+$("edit").addEventListener("click",()=>{mode="build";show("vBuild");$("bar").classList.remove("hide");$("ctaL").textContent="Enviar pedido";renderMenu()});
+$("preview").addEventListener("click",()=>{preview=true;mode="get";renderGet()});
+$("backEdit").addEventListener("click",()=>{preview=false;$("cta").classList.remove("red");$("map").classList.remove("go");$("gTrackC").classList.add("hide");$("gStatus").textContent="Pedido entrante";document.body.classList.remove("rcv");goSend()});
+
+const t=new Date();$("fFecha").value=new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+code=new URLSearchParams(location.search).get("p")||"";
+if(code){try{order=dec(code);mode="get";renderGet()}catch(e){code="";renderMenu()}}else renderMenu();
+setInterval(()=>{if(mode==="get"&&order)$("gEta").textContent=eta(order)},30000);
+}
+</script></body></html>
